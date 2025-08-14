@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Image Gallery</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: linear-gradient(to bottom right, #0a9ce5ea, #e77103ee);
+    }
+
+    h1 {
+        text-align: center;
+        padding: 30px 20px 10px;
+        font-size: 50px;
+        letter-spacing: 3px;
+        font-family: 'Segoe Script', cursive;
+    }
+
+    /* Gradient animation for each letter */
+    .letter {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(-30px);
+        animation: fadeInUp 0.5s forwards;
+        background: linear-gradient(90deg, #f7bd47, #0b29ed, #e10849);
+        background-size: 300% 300%;
+        animation: fadeInUp 0.5s forwards, gradientMove 5s ease infinite;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes gradientMove {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    p.subtitle {
+        text-align: center;
+        font-weight: bold;
+        font-size: 20px;
+        font-family: 'Segoe Script', cursive;
+        background: linear-gradient(90deg, #e0e7e9, #ede9e9);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+        animation: fadeIn 2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Gallery grid */
+    .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 10px;
+        padding: 20px;
+        align-items: start;
+    }
+
+    .gallery img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .gallery img:hover {
+        transform: scale(1.05);
+        box-shadow: 0px 8px 20px rgba(0,0,0,0.3);
+    }
+
+    /* Lightbox */
+    .lightbox {
+        position: fixed;
+        display: none;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(18, 10, 10, 0.9);
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .lightbox img {
+        max-width: 90%;
+        max-height: 80%;
+        border-radius: 8px;
+    }
+
+    .close, .prev, .next {
+        color: rgb(152, 52, 107);
+        font-size: 30px;
+        cursor: pointer;
+        margin: 10px;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 10px;
+        background: rgba(0,0,0,0.5);
+        border-radius: 5px;
+    }
+
+    .close {
+        top: 20px;
+        right: 20px;
+        transform: none;
+    }
+
+    .prev { left: 20px; }
+    .next { right: 20px; }
+</style>
+</head>
+<body>
+
+<h1 id="animated-title"></h1>
+<p class="subtitle">A collection of my favorite moments</p>
+
+<div class="gallery">
+    <img src="images/we4.jpg" alt="image 1">
+    <img src="images/mobile.jpg" alt="Image 2">
+    <img src="images/outing.jpg" alt="image 3">
+    <img src="images/beach.jpg" alt="image 4">
+    <img src="images/heart.jpg" alt="image 5">
+    <img src="images/my flower.jpg" alt="image 6">
+    <img src="images/hand.jpg" alt="image 7">
+    <img src="images/me.jpg" alt="image 8">
+    <img src="images/hand mendhi.jpg" alt="image 9">
+    <img src="images/mobile2.jpg" alt="image 10">
+    <img src="images/foods in.jpg" alt="image 11">
+    <img src="images/flower.jpg" alt="image 12">
+    <img src="images/sun.jpg" alt="image 13">
+    <img src="images/tree.jpg" alt="image 14">
+    <img src="images/rakhi.jpg" alt="image 15">
+    <img src="images/suffa.jpg" alt="image 16">
+    <img src="images/food.jpg" alt="image 17">
+    <img src="images/trio.jpg" alt="image 18">
+    <img src="images/birthday.jpg" alt="image 19">
+    <img src="images/back.jpg" alt="image 20">
+    <img src="images/back heart.jpg" alt="image 21">
+</div>
+
+<div class="lightbox" id="lightbox">
+    <span class="close" onclick="closeLightbox()">×</span>
+    <span class="prev" onclick="changeImage(-1)">❮</span>
+    <img id="lightbox-img" src="">
+    <span class="next" onclick="changeImage(1)">❯</span>
+</div>
+
+<script>
+    // Letter by letter title animation
+    const title = "Image Gallery";
+    const titleElement = document.getElementById("animated-title");
+
+    title.split("").forEach((char, index) => {
+        const span = document.createElement("span");
+        span.textContent = char;
+        span.classList.add("letter");
+        span.style.animationDelay = `${index * 0.1}s`;
+        titleElement.appendChild(span);
+    });
+
+    // Lightbox logic
+    let currentIndex = 0;
+    const images = document.querySelectorAll(".gallery img");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+
+    images.forEach((img, index) => {
+        img.addEventListener("click", () => {
+            currentIndex = index;
+            showImage();
+            lightbox.style.display = "flex";
+        });
+    });
+
+    function showImage() {
+        lightboxImg.src = images[currentIndex].src;
+    }
+
+    function closeLightbox() {
+        lightbox.style.display = "none";
+    }
+
+    function changeImage(direction) {
+        currentIndex += direction;
+        if (currentIndex < 0) currentIndex = images.length - 1;
+        if (currentIndex >= images.length) currentIndex = 0;
+        showImage();
+    }
+</script>
+
+</body>
+</html>
